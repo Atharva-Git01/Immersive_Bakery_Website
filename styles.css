@@ -1,0 +1,24 @@
+/* Google Fonts are important via HTML head. */
+
+body {
+    /* Prevent default margins */
+    margin: 0;
+    padding: 0;
+    /* Subtly hide scrollbar if preferred, though default scrollbar provides affordance */
+}
+
+/* Typographical Utilities */
+.font-playfair {
+    font-family: 'Playfair Display', serif;
+}
+
+.font-outfit {
+    font-family: 'Outfit', sans-serif;
+}
+
+/* Ensure canvas covers the exact viewport and is a block element to remove inline bottom gaps */
+canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+}

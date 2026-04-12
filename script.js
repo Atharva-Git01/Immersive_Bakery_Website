@@ -1,0 +1,155 @@
+const html = document.documentElement;
+const canvas = document.getElementById("hero-lightpass");
+const context = canvas.getContext("2d");
+
+const frameCount = 240;
+
+// Utility to build the correct path string for our frames
+const currentFrame = index => (
+  `frames/ezgif-frame-${index.toString().padStart(3, '0')}.png`
+);
+
+// Memory array to tightly hold our loaded Image objects
+const images = [];
+let loadedImagesCount = 0;
+
+// Setup canvas size
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// Advanced aspect-ratio preserving draw function to fill exactly the 100vh/100vw screen
+function drawImageProp(ctx, img, x, y, w, h, offsetX, offsetY) {
+    if (arguments.length === 2) {
+        x = y = 0;
+        w = ctx.canvas.width;
+        h = ctx.canvas.height;
+    }
+
+    offsetX = typeof offsetX === "number" ? offsetX : 0.5;
+    offsetY = typeof offsetY === "number" ? offsetY : 0.5;
+
+    if (offsetX < 0) offsetX = 0;
+    if (offsetY < 0) offsetY = 0;
+    if (offsetX > 1) offsetX = 1;
+    if (offsetY > 1) offsetY = 1;
+
+    let iw = img.width,
+        ih = img.height,
+        r = Math.min(w / iw, h / ih),
+        nw = iw * r,
+        nh = ih * r,
+        cx, cy, cw, ch, ar = 1;
+
+    if (nw < w) ar = w / nw;                             
+    if (Math.abs(ar - 1) < 1e-14 && nh < h) ar = h / nh;
+    nw *= ar;
+    nh *= ar;
+
+    cw = iw / (nw / w);
+    ch = ih / (nh / h);
+
+    cx = (iw - cw) * offsetX;
+    cy = (ih - ch) * offsetY;
+
+    if (cx < 0) cx = 0;
+    if (cy < 0) cy = 0;
+    if (cw > iw) cw = iw;
+    if (ch > ih) ch = ih;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(img, cx, cy, cw, ch,  x, y, w, h);
+}
+
+// Preload sequence completely detached from scroll events
+for (let i = 1; i <= frameCount; i++) {
+    const iImg = new Image();
+    iImg.src = currentFrame(i);
+    iImg.onload = () => {
+        loadedImagesCount++;
+        // Draw the very first frame the moment it's loaded to prevent a blank load screen
+        if (i === 1) {
+            drawImageProp(context, iImg, 0, 0, canvas.width, canvas.height);
+        }
+    };
+    images[i] = iImg;
+}
+
+let targetFrameIndex = 1;
+let currentRenderedFrame = 1;
+
+const introText = document.getElementById('intro-text');
+const doorPanelText = document.getElementById('door-panel-text');
+const ctaContainer = document.getElementById('cta-container');
+
+window.addEventListener('scroll', () => {  
+    const scrollTop = html.scrollTop;
+    // Maximum scroll possible on the window
+    const maxScrollTop = html.scrollHeight - window.innerHeight;
+    
+    // Safety check just in case
+    if (maxScrollTop <= 0) return;
+    
+    const scrollFraction = Math.max(0, Math.min(1, scrollTop / maxScrollTop));
+    
+    let frameIndex = Math.floor(scrollFraction * frameCount) + 1;
+    if (frameIndex > frameCount) frameIndex = frameCount;
+    if (frameIndex < 1) frameIndex = 1;
+    
+    targetFrameIndex = frameIndex;
+
+    // Handle Title Fade Out (starts fading essentially immediately)
+    if (scrollFraction > 0.03) {
+        introText.classList.remove('opacity-100', 'translate-y-0');
+        introText.classList.add('opacity-0', '-translate-y-12');
+        if (doorPanelText) {
+            doorPanelText.classList.remove('opacity-90', 'translate-y-0');
+            doorPanelText.classList.add('opacity-0', 'translate-y-4');
+        }
+    } else {
+        introText.classList.add('opacity-100', 'translate-y-0');
+        introText.classList.remove('opacity-0', '-translate-y-12');
+        if (doorPanelText) {
+            doorPanelText.classList.add('opacity-90', 'translate-y-0');
+            doorPanelText.classList.remove('opacity-0', 'translate-y-4');
+        }
+    }
+
+    // Handle Explore Menu Fade In (only pops in at the absolute bottom)
+    if (scrollFraction >= 0.99) {
+        ctaContainer.classList.remove('opacity-0', 'translate-y-8', 'pointer-events-none');
+        ctaContainer.classList.add('opacity-100', 'translate-y-0');
+    } else {
+        ctaContainer.classList.add('opacity-0', 'translate-y-8', 'pointer-events-none');
+        ctaContainer.classList.remove('opacity-100', 'translate-y-0');
+    }
+});
+
+// Primary render loop providing the buttery smoothing layer
+function render() {
+    // Linear Interpolation (Lerp). The arbitrary magic value 0.15 dictates scroll-lag weight.
+    const smoothingFactor = 0.15;
+    currentRenderedFrame += (targetFrameIndex - currentRenderedFrame) * smoothingFactor;
+    
+    let frameToRender = Math.round(currentRenderedFrame);
+    if (frameToRender < 1) frameToRender = 1;
+    if (frameToRender > frameCount) frameToRender = frameCount;
+
+    if (images[frameToRender] && images[frameToRender].complete) {
+        drawImageProp(context, images[frameToRender], 0, 0, canvas.width, canvas.height);
+    }
+    
+    // Request next frame execution to stay synced with user monitor refresh rate
+    requestAnimationFrame(render);
+}
+
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    let frameToRender = Math.round(currentRenderedFrame);
+    if (images[frameToRender] && images[frameToRender].complete) {
+        drawImageProp(context, images[frameToRender], 0, 0, canvas.width, canvas.height);
+    }
+});
+
+// Kick off
+requestAnimationFrame(render);
