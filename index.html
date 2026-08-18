@@ -34,11 +34,12 @@
             class="sticky top-0 left-0 w-screen h-screen pointer-events-none flex flex-col justify-center items-center z-10 p-4 -mt-[100vh]">
 
             <!-- Hero Text (Fades out when scrolling begins) -->
-            <div id="intro-text" class="text-center transition-all duration-700 opacity-100 translate-y-0 mt-20">
+            <div id="intro-text"
+                class="text-center transition-all duration-700 opacity-100 translate-y-0 mt-10 md:mt-16">
                 <h1
-                    class="font-playfair text-6xl md:text-8xl lg:text-9xl mb-4 tracking-wide shadow-black drop-shadow-2xl text-[#f9f6f0]">
+                    class="font-playfair text-5xl md:text-6xl lg:text-7xl mb-3 md:mb-4 tracking-wide shadow-black drop-shadow-2xl text-[#f9f6f0]">
                     ASR DIVINE</h1>
-                <p class="text-xl md:text-3xl font-light tracking-widest text-[#e8dbce] drop-shadow-lg">Handcrafted
+                <p class="text-lg md:text-2xl font-light tracking-widest text-[#e8dbce] drop-shadow-lg">Handcrafted
                     Pastries, Delivered Daily.</p>
             </div>
 
@@ -46,17 +47,59 @@
             <div id="door-panel-text"
                 class="absolute top-[55%] md:top-[70%] left-1/2 -translate-x-1/2 -translate-y-1/2 text-center transition-all duration-700 opacity-90 translate-y-0 w-full px-4">
                 <p
-                    class="font-playfair text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.7)] font-bold tracking-[0.1em] text-xl md:text-4xl uppercase">
+                    class="font-playfair text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.7)] font-bold tracking-[0.1em] text-sm md:text-lg uppercase">
                     Scroll down
                 </p>
                 <p
-                    class="font-playfair text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.7)] font-bold tracking-[0.1em] text-xl md:text-4xl uppercase">
+                    class="font-playfair text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.7)] font-bold tracking-[0.1em] text-sm md:text-lg uppercase">
                     to enter the bakery
                 </p>
             </div>
+            <!-- Menu Book Container (Fades in onto the book) -->
+            <div id="menu-book-container"
+                class="absolute w-[95vw] md:w-[90vw] lg:w-[85vw] max-w-7xl h-[85vh] top-[10%] left-1/2 -translate-x-1/2 -translate-y-[50%] opacity-0 transition-all duration-1000 translate-y-8 flex pointer-events-none drop-shadow-sm">
+                <!-- Left Page -->
+                <div class="flex-1 px-4 md:pl-16 md:pr-2 py-12 md:py-20 flex flex-col items-center">
+                    <h2
+                        class="font-playfair text-[#4a2e1b] text-[1.425rem] md:text-[2.13rem] lg:text-[2.85rem] font-bold italic mb-4 border-b border-[#4a2e1b]/30 pb-2 w-[70%] text-center mix-blend-color-burn">
+                        Signature Cakes</h2>
+                    <!-- Image Slot -->
+                    <div class="w-full max-w-[200px] aspect-square rounded-lg shadow-inner bg-[#4a2e1b]/5 flex items-center justify-center mb-8 mix-blend-multiply border border-[#4a2e1b]/10">
+                        <span class="text-[#4a2e1b]/30 text-sm font-outfit italic">Image Placeholder</span>
+                    </div>
+
+                    <h2
+                        class="font-playfair text-[#4a2e1b] text-[1.425rem] md:text-[2.13rem] lg:text-[2.85rem] font-bold italic mb-4 border-b border-[#4a2e1b]/30 pb-2 w-[70%] text-center mix-blend-color-burn">
+                        Pastries</h2>
+                    <!-- Image Slot -->
+                    <div class="w-full max-w-[200px] aspect-square rounded-lg shadow-inner bg-[#4a2e1b]/5 flex items-center justify-center mb-8 mix-blend-multiply border border-[#4a2e1b]/10">
+                        <span class="text-[#4a2e1b]/30 text-sm font-outfit italic">Image Placeholder</span>
+                    </div>
+                </div>
+
+                <!-- Right Page -->
+                <div class="flex-1 px-4 md:pr-16 md:pl-2 py-12 md:py-20 flex flex-col items-center">
+                    <h2
+                        class="font-playfair text-[#4a2e1b] text-[1.425rem] md:text-[2.13rem] lg:text-[2.85rem] font-bold italic mb-4 border-b border-[#4a2e1b]/30 pb-2 w-[70%] text-center mix-blend-color-burn">
+                        Donuts</h2>
+                    <!-- Image Slot -->
+                    <div class="w-full max-w-[200px] aspect-square rounded-lg shadow-inner bg-[#4a2e1b]/5 flex items-center justify-center mb-8 mix-blend-multiply border border-[#4a2e1b]/10">
+                        <span class="text-[#4a2e1b]/30 text-sm font-outfit italic">Image Placeholder</span>
+                    </div>
+
+                    <h2
+                        class="font-playfair text-[#4a2e1b] text-[1.425rem] md:text-[2.13rem] lg:text-[2.85rem] font-bold italic mb-4 border-b border-[#4a2e1b]/30 pb-2 w-[70%] text-center mix-blend-color-burn">
+                        Chocolates</h2>
+                    <!-- Image Slot -->
+                    <div class="w-full max-w-[200px] aspect-square rounded-lg shadow-inner bg-[#4a2e1b]/5 flex items-center justify-center mb-8 mix-blend-multiply border border-[#4a2e1b]/10">
+                        <span class="text-[#4a2e1b]/30 text-sm font-outfit italic">Image Placeholder</span>
+                    </div>
+                </div>
+            </div>
+
             <!-- CTA button (Fades in at the very end of scroll) -->
             <div id="cta-container"
-                class="absolute bottom-20 opacity-0 translate-y-8 pointer-events-none transition-all duration-1000">
+                class="absolute bottom-6 md:bottom-12 opacity-0 translate-y-8 pointer-events-none transition-all duration-1000">
                 <button
                     class="px-8 py-4 bg-[#6c4627]/90 hover:bg-[#8B5E34] backdrop-blur-md border border-[#c19a6b]/40 rounded-full text-[#f9f6f0] font-semibold text-lg flex items-center gap-3 transition-transform duration-300 hover:scale-105 shadow-2xl shadow-[#6c4627]/50 drop-shadow-md cursor-pointer pointer-events-auto">
                     <span>Explore Menu</span>

@@ -2,11 +2,11 @@ const html = document.documentElement;
 const canvas = document.getElementById("hero-lightpass");
 const context = canvas.getContext("2d");
 
-const frameCount = 240;
+const frameCount = 231;
 
 // Utility to build the correct path string for our frames
 const currentFrame = index => (
-  `frames/ezgif-frame-${index.toString().padStart(3, '0')}.png`
+  `frames 2/ezgif-frame-${index.toString().padStart(3, '0')}.jpg`
 );
 
 // Memory array to tightly hold our loaded Image objects
@@ -80,6 +80,7 @@ let currentRenderedFrame = 1;
 const introText = document.getElementById('intro-text');
 const doorPanelText = document.getElementById('door-panel-text');
 const ctaContainer = document.getElementById('cta-container');
+const menuBookContainer = document.getElementById('menu-book-container');
 
 window.addEventListener('scroll', () => {  
     const scrollTop = html.scrollTop;
@@ -114,13 +115,26 @@ window.addEventListener('scroll', () => {
         }
     }
 
-    // Handle Explore Menu Fade In (only pops in at the absolute bottom)
+    // Handle Menu Text Appears On Book Frame
+    if (scrollFraction >= 0.98) {
+        if (menuBookContainer) {
+            menuBookContainer.classList.remove('opacity-0', 'translate-y-8', 'pointer-events-none');
+            menuBookContainer.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+        }
+    } else {
+        if (menuBookContainer) {
+            menuBookContainer.classList.add('opacity-0', 'translate-y-8', 'pointer-events-none');
+            menuBookContainer.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+        }
+    }
+
+    // Handle Explore Menu CTA
     if (scrollFraction >= 0.99) {
         ctaContainer.classList.remove('opacity-0', 'translate-y-8', 'pointer-events-none');
-        ctaContainer.classList.add('opacity-100', 'translate-y-0');
+        ctaContainer.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
     } else {
         ctaContainer.classList.add('opacity-0', 'translate-y-8', 'pointer-events-none');
-        ctaContainer.classList.remove('opacity-100', 'translate-y-0');
+        ctaContainer.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
     }
 });
 
