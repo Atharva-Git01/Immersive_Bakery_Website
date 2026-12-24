@@ -25,12 +25,10 @@ A bakery's front page that feels like walking into the shop: as you scroll, the 
 
 The walk-in is not played as a video. It is 231 still pictures, and the scroll position decides which one is drawn on screen.
 
-```mermaid
-flowchart LR
-  A["Visitor scrolls"] --> B["Position becomes a picture number, 1 to 231"]
-  B --> C["Displayed number eases toward it"]
-  C --> D["Picture is drawn to fill the screen"]
-```
+1. The visitor scrolls.
+2. The scroll position becomes a picture number, 1 to 231.
+3. The displayed number eases toward it.
+4. That picture is drawn to fill the screen.
 
 It is written in HTML, CSS and plain JavaScript, with Tailwind CSS and Google Fonts loaded from the internet.
 
