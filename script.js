@@ -13,9 +13,12 @@ const currentFrame = index => (
 const images = [];
 let loadedImagesCount = 0;
 
-// Setup canvas size
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
+// Setup canvas size. The size on screen is used, because on phones the address bar makes the window shorter.
+function sizeCanvas() {
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+}
+sizeCanvas();
 
 // Advanced aspect-ratio preserving draw function to fill exactly the 100vh/100vw screen
 function drawImageProp(ctx, img, x, y, w, h, offsetX, offsetY) {
@@ -82,7 +85,50 @@ const doorPanelText = document.getElementById('door-panel-text');
 const ctaContainer = document.getElementById('cta-container');
 const menuBookContainer = document.getElementById('menu-book-container');
 
-window.addEventListener('scroll', () => {  
+// The open book in the last picture, measured in that picture's own pixels
+const PICTURE = { width: 1280, height: 720 };
+const BOOK = { left: [252, 606], right: [668, 1036], top: 158, bottom: 622 };
+const menuPages = {
+    left: document.getElementById('menu-page-left'),
+    right: document.getElementById('menu-page-right')
+};
+
+// Puts the menu on the book pages at every screen size, and keeps it inside the part of the page you can see
+function placeMenuOnBook() {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    const scale = Math.max(width / PICTURE.width, height / PICTURE.height); // same fit as drawImageProp
+    const shiftX = (width - PICTURE.width * scale) / 2;
+    const shiftY = (height - PICTURE.height * scale) / 2;
+    const visibleWidth = html.clientWidth; // without the scroll bar
+    const edge = Math.max(10, visibleWidth * 0.03);
+    const top = Math.max(BOOK.top * scale + shiftY, 10);
+    const bottom = Math.min(BOOK.bottom * scale + shiftY, ctaContainer.offsetTop - 10);
+
+    for (const side of ['left', 'right']) {
+        const page = menuPages[side];
+        const from = Math.max(BOOK[side][0] * scale + shiftX, edge);
+        const to = Math.min(BOOK[side][1] * scale + shiftX, visibleWidth - edge);
+        page.style.left = `${from}px`;
+        page.style.top = `${top}px`;
+        page.style.width = `${to - from}px`;
+        page.style.height = `${bottom - top}px`;
+        page.style.setProperty('--page', `${to - from}px`);
+    }
+
+    // One text size for both pages: as large as the book allows, smaller only if a page would overflow
+    const pages = Object.values(menuPages);
+    const visible = Math.min(...pages.map(page => page.clientWidth));
+    let size = Math.min(28, Math.max(15, visible * 0.05));
+    const fits = () => pages.every(page => page.scrollHeight <= page.clientHeight && page.scrollWidth <= page.clientWidth);
+    do {
+        pages.forEach(page => { page.style.fontSize = `${size}px`; });
+        size -= 0.5;
+    } while (!fits() && size >= 9);
+}
+placeMenuOnBook();
+document.fonts.ready.then(placeMenuOnBook);
+
+window.addEventListener('scroll', () => {
     const scrollTop = html.scrollTop;
     // Maximum scroll possible on the window
     const maxScrollTop = html.scrollHeight - window.innerHeight;
@@ -157,8 +203,8 @@ function render() {
 }
 
 window.addEventListener('resize', () => {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    sizeCanvas();
+    placeMenuOnBook();
     let frameToRender = Math.round(currentRenderedFrame);
     if (images[frameToRender] && images[frameToRender].complete) {
         drawImageProp(context, images[frameToRender], 0, 0, canvas.width, canvas.height);

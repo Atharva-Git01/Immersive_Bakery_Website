@@ -2,7 +2,7 @@
 
 A bakery's front page that feels like walking into the shop: as you scroll, the door opens, you move up to the counter and a menu book opens in front of you. It shows how a bakery, cafe or small shop could welcome visitors online before they read a word.
 
-**Status:** concept page. The scrolling walk-in works; the menu photos and the menu button are placeholders, so it is not ready for a real shop.
+**Status:** concept page. The scrolling walk-in works on phones and computers; the menu is a sample and the menu button is a placeholder, so it is not ready for a real shop.
 
 ![The opening view: a lit bakery storefront at night with an ASR DIVINE sign, a Fresh Pastries chalkboard and the words Scroll down to enter the bakery](docs/screenshot.jpg)
 
@@ -11,13 +11,14 @@ A bakery's front page that feels like walking into the shop: as you scroll, the 
 - Plays the walk into the bakery as you scroll, forwards or backwards.
 - Smooths the movement so the picture eases toward where you scrolled.
 - Shows the shop name and a short line at the start, then fades them out.
-- Fades in a menu book with four headings (Signature Cakes, Pastries, Donuts, Chocolates) near the end.
+- Fades in a sample menu near the end, and places it on the open book at every screen size.
 - Fades in an "Explore Menu" button at the very end.
-- Redraws the picture when the window is resized.
+- Redraws the picture and moves the menu with it when the window is resized.
+- Asks search engines not to list it, because it is a concept with a sample menu.
 
 ## What is still a placeholder
 
-- The four picture slots in the menu book say "Image Placeholder". There are no dishes or prices.
+- The ten dishes and their prices are samples, not a real shop's menu.
 - The "Explore Menu" button does nothing when clicked.
 - There is no address, opening hours, contact or ordering.
 
@@ -29,6 +30,7 @@ The walk-in is not played as a video. It is 231 still pictures, and the scroll p
 2. The scroll position becomes a picture number, 1 to 231.
 3. The displayed number eases toward it.
 4. That picture is drawn to fill the screen.
+5. At the last picture, the script works out where the book's two pages are on your screen and puts the menu there.
 
 It is written in HTML, CSS and plain JavaScript, with Tailwind CSS and Google Fonts loaded from the internet.
 
@@ -48,15 +50,11 @@ Open http://localhost:8000 in the browser. You should see the storefront above. 
 
 ```text
 index.html    page text, menu book and button
-script.js     turns scrolling into pictures
-styles.css    fonts and canvas sizing
+script.js     turns scrolling into pictures and places the menu on the book
+styles.css    fonts, canvas sizing and the menu pages
 frames 2/     the 231 pictures the page uses
-frames/       another set of pictures, not used by the page
-scripts/      developer tools unrelated to the website
 docs/         screenshot for this file
 ```
-
-The video file in the top folder is not used by the page either.
 
 ## Limits
 
