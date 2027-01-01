@@ -63,18 +63,40 @@ function drawImageProp(ctx, img, x, y, w, h, offsetX, offsetY) {
     ctx.drawImage(img, cx, cy, cw, ch,  x, y, w, h);
 }
 
-// Preload sequence completely detached from scroll events
-for (let i = 1; i <= frameCount; i++) {
-    const iImg = new Image();
-    iImg.src = currentFrame(i);
-    iImg.onload = () => {
-        loadedImagesCount++;
-        // Draw the very first frame the moment it's loaded to prevent a blank load screen
-        if (i === 1) {
-            drawImageProp(context, iImg, 0, 0, canvas.width, canvas.height);
+// The pictures arrive from coarse to fine: the door, the open book, then every 16th, every 4th and the rest.
+// So the whole walk works early on a slow connection, and gets smoother while the rest arrives.
+function loadPicture(i) {
+    return new Promise(done => {
+        const img = new Image();
+        img.onload = () => {
+            images[i] = img;
+            loadedImagesCount++;
+            done();
+        };
+        img.onerror = done; // a picture that fails is skipped
+        img.src = currentFrame(i);
+    });
+}
+
+async function loadPictures() {
+    const asked = new Set();
+    for (const step of [frameCount, frameCount - 1, 16, 4, 1]) {
+        const batch = [];
+        for (let i = 1; i <= frameCount; i += step) {
+            if (!asked.has(i)) {
+                asked.add(i);
+                batch.push(loadPicture(i));
+            }
         }
-    };
-    images[i] = iImg;
+        await Promise.all(batch);
+    }
+}
+loadPictures();
+
+// Draws the wanted picture, or the closest earlier one while the wanted one is still on its way
+function drawPicture(index) {
+    while (index > 1 && !images[index]) index--;
+    if (images[index]) drawImageProp(context, images[index], 0, 0, canvas.width, canvas.height);
 }
 
 let targetFrameIndex = 1;
@@ -194,9 +216,7 @@ function render() {
     if (frameToRender < 1) frameToRender = 1;
     if (frameToRender > frameCount) frameToRender = frameCount;
 
-    if (images[frameToRender] && images[frameToRender].complete) {
-        drawImageProp(context, images[frameToRender], 0, 0, canvas.width, canvas.height);
-    }
+    drawPicture(frameToRender);
     
     // Request next frame execution to stay synced with user monitor refresh rate
     requestAnimationFrame(render);
@@ -205,10 +225,7 @@ function render() {
 window.addEventListener('resize', () => {
     sizeCanvas();
     placeMenuOnBook();
-    let frameToRender = Math.round(currentRenderedFrame);
-    if (images[frameToRender] && images[frameToRender].complete) {
-        drawImageProp(context, images[frameToRender], 0, 0, canvas.width, canvas.height);
-    }
+    drawPicture(Math.round(currentRenderedFrame));
 });
 
 // Kick off
